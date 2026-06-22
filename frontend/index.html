@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeadFlow — Captura y Gestión de Leads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:       #0D0D14;
+      --ink-2:     #1E1E2E;
+      --ink-3:     #2C2C3E;
+      --muted:     #6B6B8A;
+      --border:    #2E2E42;
+      --surface:   #16161F;
+      --card:      #1C1C28;
+      --lime:      #C8FF47;
+      --lime-dim:  #A8D832;
+      --violet:    #7B5CF0;
+      --cyan:      #38BDF8;
+      --rose:      #F43F5E;
+      --amber:     #F59E0B;
+      --emerald:   #10B981;
+      --white:     #F4F4FF;
+      --text-dim:  #9999BB;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--ink);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 2rem;
+      background: rgba(13,13,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.03em; }
+    .nav-logo span { color: var(--lime); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.9rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--lime); color: var(--ink); border: none; border-radius: 6px;
+      padding: 0.55rem 1.25rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: opacity .2s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 7rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -40%; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(123,92,240,0.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; max-width: 1180px; width: 100%; align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(200,255,71,0.08); border: 1px solid rgba(200,255,71,0.25);
+      border-radius: 100px; padding: 0.3rem 0.85rem;
+      font-size: 0.78rem; color: var(--lime); font-weight: 500; margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before { content: '●'; font-size: 0.55rem; }
+    .hero h1 {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; letter-spacing: -0.03em;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 em { font-style: normal; color: var(--lime); }
+    .hero p { font-size: 1.05rem; color: var(--text-dim); max-width: 460px; margin-bottom: 2.2rem; }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--lime); color: var(--ink); border: none;
+      border-radius: 8px; padding: 0.85rem 2rem; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-primary:hover { background: var(--lime-dim); transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent; color: var(--white);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.85rem 1.8rem; font-size: 0.95rem; font-weight: 500;
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-ghost:hover { border-color: var(--muted); }
+    .hero-stats { display: flex; gap: 2.5rem; margin-top: 2.5rem; }
+    .stat-item .stat-num { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--white); }
+    .stat-item .stat-lab { font-size: 0.78rem; color: var(--text-dim); }
+
+    /* ─── CAPTURE FORM CARD ─── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.2rem;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .form-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--violet), var(--lime));
+      border-radius: 16px 16px 0 0;
+    }
+    .form-card h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .form-card p { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--text-dim); margin-bottom: 0.35rem; }
+    input, textarea, select {
+      width: 100%; background: var(--ink-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.7rem 1rem; color: var(--white);
+      font-size: 0.9rem; font-family: 'Inter', sans-serif;
+      transition: border-color .2s; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--violet); }
+    textarea { resize: vertical; min-height: 80px; }
+    .form-submit {
+      width: 100%; background: var(--lime); color: var(--ink);
+      border: none; border-radius: 8px; padding: 0.9rem;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      transition: all .2s; margin-top: 0.5rem;
+    }
+    .form-submit:hover { background: var(--lime-dim); }
+    .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .form-msg { text-align: center; font-size: 0.85rem; margin-top: 0.8rem; min-height: 1.2em; }
+    .form-msg.success { color: var(--emerald); }
+    .form-msg.error { color: var(--rose); }
+
+    /* ─── FEATURES ─── */
+    .section { padding: 6rem 2rem; max-width: 1180px; margin: 0 auto; }
+    .section-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); margin-bottom: 0.8rem; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 1rem; }
+    .section-sub { color: var(--text-dim); max-width: 520px; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+    .feat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.8rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .feat-card:hover { border-color: var(--violet); transform: translateY(-3px); }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 1rem;
+    }
+    .feat-card h4 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; }
+    .feat-card p { font-size: 0.88rem; color: var(--text-dim); }
+
+    /* ─── FUNNEL VISUAL ─── */
+    .funnel-section { background: var(--surface); padding: 5rem 2rem; }
+    .funnel-inner { max-width: 1180px; margin: 0 auto; }
+    .funnel-stages { display: flex; flex-direction: column; gap: 0; margin-top: 3rem; max-width: 620px; margin-left: auto; margin-right: auto; }
+    .funnel-step {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 1.1rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--border);
+      transition: all .2s;
+    }
+    .funnel-step:nth-child(1) { background: rgba(123,92,240,0.12); border-color: rgba(123,92,240,0.3); }
+    .funnel-step:nth-child(2) { background: rgba(56,189,248,0.10); border-color: rgba(56,189,248,0.3); }
+    .funnel-step:nth-child(3) { background: rgba(200,255,71,0.08); border-color: rgba(200,255,71,0.25); }
+    .funnel-step:nth-child(4) { background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.3); }
+    .funnel-step:nth-child(5) { background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.3); }
+    .funnel-step-num { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; width: 36px; text-align: center; flex-shrink: 0; }
+    .funnel-step-info h4 { font-weight: 600; font-size: 0.95rem; }
+    .funnel-step-info p { font-size: 0.82rem; color: var(--text-dim); }
+
+    /* ─── CRM DASHBOARD ─── */
+    #crm { display: none; }
+    .crm-wrapper { min-height: 100vh; background: var(--ink); padding-top: 65px; }
+    .crm-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .crm-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .crm-tabs { display: flex; gap: 0.25rem; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-dim);
+      padding: 0.5rem 1.1rem; border-radius: 6px; cursor: pointer;
+      font-size: 0.88rem; font-weight: 500; transition: all .2s;
+    }
+    .tab-btn.active { background: var(--ink-3); color: var(--white); }
+
+    .crm-body { padding: 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.2rem 1.4rem;
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0.4rem; }
+    .kpi-value { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem; }
+    .kpi-card.lime .kpi-value { color: var(--lime); }
+    .kpi-card.violet .kpi-value { color: var(--violet); }
+    .kpi-card.cyan .kpi-value { color: var(--cyan); }
+    .kpi-card.emerald .kpi-value { color: var(--emerald); }
+
+    /* Kanban */
+    .kanban-wrapper { overflow-x: auto; padding-bottom: 1rem; }
+    .kanban {
+      display: flex; gap: 1rem;
+      min-width: max-content;
+    }
+    .kanban-col {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem;
+    }
+    .kanban-col-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.8rem;
+    }
+    .col-title { font-size: 0.82rem; font-weight: 600; }
+    .col-count {
+      background: var(--ink-3); border-radius: 100px;
+      padding: 0.15rem 0.55rem; font-size: 0.72rem; color: var(--text-dim);
+    }
+    .lead-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.9rem;
+      margin-bottom: 0.6rem; cursor: pointer;
+      transition: border-color .15s, transform .15s;
+    }
+    .lead-card:hover { border-color: var(--violet); transform: translateY(-1px); }
+    .lead-card-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .lead-card-email { font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lead-card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .lead-tag { font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 500; }
+    .lead-tag.nuevo { background: rgba(123,92,240,0.2); color: #A78BFA; }
+    .lead-tag.contactado { background: rgba(56,189,248,0.2); color: var(--cyan); }
+    .lead-tag.calificado { background: rgba(200,255,71,0.15); color: var(--lime); }
+    .lead-tag.propuesta { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .lead-tag.negociacion { background: rgba(16,185,129,0.2); color: var(--emerald); }
+    .lead-tag.cerrado_ganado { background: rgba(16,185,129,0.3); color: var(--emerald); }
+    .lead-tag.cerrado_perdido { background: rgba(244,63,94,0.2); color: var(--rose); }
+    .lead-date { font-size: 0.7rem; color: var(--muted); }
+
+    /* Leads Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th {
+      text-align: left; padding: 0.75rem 1rem;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: var(--surface); }
+    .action-btn {
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 5px; padding: 0.3rem 0.7rem;
+      color: var(--text-dim); font-size: 0.78rem; cursor: pointer;
+      transition: all .15s;
+    }
+    .action-btn:hover { border-color: var(--violet); color: var(--white); }
+    .action-btn.danger:hover { border-color: var(--rose); color: var(--rose); }
+
+    /* Toolbar */
+    .crm-toolbar {
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1; min-width: 200px; max-width: 360px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.6rem 1rem;
+      color: var(--white); font-size: 0.88rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--violet); }
+    .stage-filter {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.6rem 1rem;
+      color: var(--white); font-size: 0.88rem; outline: none; cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem; width: 90%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto;
+      position: relative;
+    }
+    .modal h3 { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--ink-3); border: none; color: var(--text-dim);
+      width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 1rem;
+    }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+    /* Stage select colors */
+    .stage-select { cursor: pointer; }
+
+    /* Timeline */
+    .timeline { margin-top: 1rem; }
+    .tl-item { display: flex; gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+    .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); margin-top: 0.35rem; flex-shrink: 0; }
+    .tl-text { font-size: 0.82rem; color: var(--text-dim); }
+    .tl-date { font-size: 0.72rem; color: var(--muted); }
+
+    /* Chart bars */
+    .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-top: 1rem; }
+    .bar { flex: 1; background: var(--violet); border-radius: 3px 3px 0 0; min-height: 4px; transition: height .3s; opacity: 0.7; }
+    .bar:hover { opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .crm-body { padding: 1rem; }
+    }
+
+    /* Scroll animation */
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.8rem 1.2rem;
+      font-size: 0.88rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateY(20px); opacity: 0;
+      transition: all .3s; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 3px solid var(--emerald); }
+    .toast.error { border-left: 3px solid var(--rose); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Lead<span>Flow</span></div>
+  <div class="nav-links">
+    <a href="#features">Características</a>
+    <a href="#funnel">Proceso</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+  <button class="nav-cta" onclick="toggleCRM()">Panel CRM →</button>
+</nav>
+
+<!-- ════════════════════════ LANDING PAGE ════════════════════════ -->
+<div id="landing">
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow">Sistema CRM inteligente</div>
+        <h1>Convierte prospectos en <em>clientes reales</em></h1>
+        <p>Captura leads desde tu landing page, gestiona el pipeline de ventas y cierra más negocios con un sistema visual y poderoso.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollTo('#contacto')">Comienza gratis →</button>
+          <button class="btn-ghost" onclick="toggleCRM()">Ver Demo CRM</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><div class="stat-num">3×</div><div class="stat-lab">más conversiones</div></div>
+          <div class="stat-item"><div class="stat-num">100%</div><div class="stat-lab">personalizable</div></div>
+          <div class="stat-item"><div class="stat-num">∞</div><div class="stat-lab">leads sin costo</div></div>
+        </div>
+      </div>
+
+      <!-- CAPTURE FORM -->
+      <div class="form-card" id="contacto">
+        <h3>Empieza hoy mismo</h3>
+        <p>Regístrate y recibe acceso inmediato a tu panel de ventas.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input id="f-name" type="text" placeholder="Juan Pérez">
+          </div>
+          <div class="form-group">
+            <label>Empresa</label>
+            <input id="f-company" type="text" placeholder="Mi Empresa S.A.">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input id="f-email" type="email" placeholder="juan@empresa.com">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input id="f-phone" type="tel" placeholder="+51 999 000 000">
+        </div>
+        <div class="form-group">
+          <label>¿Cómo podemos ayudarte?</label>
+          <textarea id="f-message" placeholder="Cuéntanos sobre tu negocio..."></textarea>
+        </div>
+        <button class="form-submit" id="form-btn" onclick="submitLead()">Quiero empezar ahora →</button>
+        <div class="form-msg" id="form-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="fade-up">
+      <div class="section-label">Funcionalidades</div>
+      <h2 class="section-title">Todo lo que necesitas para vender más</h2>
+      <p class="section-sub">Un ecosistema completo desde la captura hasta el cierre del negocio.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(123,92,240,0.15)">🎯</div>
+        <h4>Captura automática</h4>
+        <p>Los formularios de tu landing registran leads directamente en el CRM. Cero trabajo manual.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(200,255,71,0.1)">📋</div>
+        <h4>Pipeline Kanban</h4>
+        <p>Visualiza y arrastra leads entre etapas: Nuevo → Contactado → Propuesta → Cerrado.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(56,189,248,0.12)">📊</div>
+        <h4>Analytics en tiempo real</h4>
+        <p>Tasa de conversión, valor del pipeline, fuentes de leads y métricas de rendimiento.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(16,185,129,0.12)">🗒️</div>
+        <h4>Historial de actividades</h4>
+        <p>Registra notas, llamadas y correos. Nunca pierdas el contexto de una conversación.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(245,158,11,0.12)">🏷️</div>
+        <h4>Scoring y segmentación</h4>
+        <p>Califica tus leads, asigna valor económico y prioriza los que tienen mayor potencial.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon" style="background:rgba(244,63,94,0.12)">🔒</div>
+        <h4>Datos en tu servidor</h4>
+        <p>Todo corre en contenedores Docker. Tus datos nunca salen de tu infraestructura.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUNNEL -->
+  <section class="funnel-section" id="funnel">
+    <div class="funnel-inner">
+      <div class="fade-up">
+        <div class="section-label">Proceso de ventas</div>
+        <h2 class="section-title">El funnel que cierra negocios</h2>
+        <p class="section-sub">Cada lead recorre un proceso claro y medible desde el primer contacto hasta el cierre.</p>
+      </div>
+      <div class="funnel-stages">
+        <div class="funnel-step fade-up">
+          <div class="funnel-step-num" style="color:#A78BFA">01</div>
+          <div class="funnel-step-info"><h4>Nuevo Lead</h4><p>Prospecto capturado desde la landing page o ingresado manualmente.</p></div>
+        </div>
+        <div class="funnel-step fade-up">
+          <div class="funnel-step-num" style="color:var(--cyan)">02</div>
+          <div class="funnel-step-info"><h4>Contactado</h4><p>Se realizó el primer contacto: llamada, email o reunión agendada.</p></div>
+        </div>
+        <div class="funnel-step fade-up">
+          <div class="funnel-step-num" style="color:var(--lime)">03</div>
+          <div class="funnel-step-info"><h4>Calificado</h4><p>Lead validado con presupuesto, necesidad y autoridad de decisión confirmados.</p></div>
+        </div>
+        <div class="funnel-step fade-up">
+          <div class="funnel-step-num" style="color:var(--amber)">04</div>
+          <div class="funnel-step-info"><h4>Propuesta Enviada</h4><p>Cotización formal presentada y en evaluación por el prospecto.</p></div>
+        </div>
+        <div class="funnel-step fade-up">
+          <div class="funnel-step-num" style="color:var(--emerald)">05</div>
+          <div class="funnel-step-info"><h4>Negociación / Cierre</h4><p>Términos finales acordados. Lead convertido en cliente ganado.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background:var(--surface);border-top:1px solid var(--border);padding:2rem;text-align:center;">
+    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;margin-bottom:0.5rem;">Lead<span style="color:var(--lime)">Flow</span></div>
+    <p style="color:var(--text-dim);font-size:0.82rem;">Sistema CRM de captura y gestión de leads — Open Source · Docker Ready</p>
+  </footer>
+
+</div><!-- end #landing -->
+
+<!-- ════════════════════════ CRM DASHBOARD ════════════════════════ -->
+<div id="crm">
+  <div class="crm-wrapper">
+    <div class="crm-header">
+      <div class="crm-title">LeadFlow <span style="color:var(--lime)">CRM</span></div>
+      <div class="crm-tabs">
+        <button class="tab-btn active" onclick="switchTab('kanban', this)">🗂 Kanban</button>
+        <button class="tab-btn" onclick="switchTab('table', this)">📋 Lista</button>
+        <button class="tab-btn" onclick="switchTab('analytics', this)">📊 Analítica</button>
+      </div>
+      <button class="nav-cta" onclick="toggleCRM()">← Landing</button>
+    </div>
+
+    <div class="crm-body">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card lime"><div class="kpi-label">Total Leads</div><div class="kpi-value" id="k-total">—</div><div class="kpi-sub">registrados</div></div>
+        <div class="kpi-card violet"><div class="kpi-label">En Pipeline</div><div class="kpi-value" id="k-pipeline">—</div><div class="kpi-sub">activos</div></div>
+        <div class="kpi-card emerald"><div class="kpi-label">Conversión</div><div class="kpi-value" id="k-conv">—%</div><div class="kpi-sub">leads ganados</div></div>
+        <div class="kpi-card cyan"><div class="kpi-label">Valor Pipeline</div><div class="kpi-value" id="k-value">$0</div><div class="kpi-sub">estimado</div></div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="crm-toolbar">
+        <input class="search-input" id="crm-search" type="text" placeholder="Buscar por nombre, email o empresa…" oninput="renderCurrentTab()">
+        <select class="stage-filter" id="crm-stage-filter" onchange="renderCurrentTab()">
+          <option value="">Todas las etapas</option>
+          <option value="nuevo">Nuevo</option>
+          <option value="contactado">Contactado</option>
+          <option value="calificado">Calificado</option>
+          <option value="propuesta">Propuesta</option>
+          <option value="negociacion">Negociación</option>
+          <option value="cerrado_ganado">Cerrado Ganado</option>
+          <option value="cerrado_perdido">Cerrado Perdido</option>
+        </select>
+        <button class="btn-primary" style="padding:.55rem 1.2rem;font-size:.85rem" onclick="openAddModal()">+ Nuevo Lead</button>
+      </div>
+
+      <!-- KANBAN VIEW -->
+      <div id="tab-kanban">
+        <div class="kanban-wrapper">
+          <div class="kanban" id="kanban-board"></div>
+        </div>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div id="tab-table" style="display:none">
+        <div class="table-wrap">
+          <table id="leads-table">
+            <thead>
+              <tr>
+                <th>Nombre</th><th>Email</th><th>Empresa</th><th>Etapa</th>
+                <th>Valor</th><th>Fecha</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANALYTICS VIEW -->
+      <div id="tab-analytics" style="display:none">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-top:1rem">
+          <div class="feat-card">
+            <h4 style="margin-bottom:1rem;font-size:.9rem;color:var(--text-dim)">LEADS POR ETAPA</h4>
+            <div id="stage-bars"></div>
+          </div>
+          <div class="feat-card">
+            <h4 style="margin-bottom:1rem;font-size:.9rem;color:var(--text-dim)">LEADS ÚLTIMOS 30 DÍAS</h4>
+            <div class="bar-chart" id="day-bars"></div>
+          </div>
+          <div class="feat-card">
+            <h4 style="margin-bottom:1rem;font-size:.9rem;color:var(--text-dim)">FUENTES DE LEADS</h4>
+            <div id="source-bars"></div>
+          </div>
+          <div class="feat-card">
+            <h4 style="margin-bottom:.5rem;font-size:.9rem;color:var(--text-dim)">FUNNEL DE CONVERSIÓN</h4>
+            <div id="funnel-bars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end #crm -->
+
+<!-- LEAD DETAIL MODAL -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modal-title">Detalle del Lead</h3>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddModal()">✕</button>
+    <h3>Nuevo Lead</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Nombre *</label><input id="a-name" type="text" placeholder="Nombre completo"></div>
+      <div class="form-group"><label>Empresa</label><input id="a-company" type="text" placeholder="Empresa"></div>
+    </div>
+    <div class="form-group"><label>Email *</label><input id="a-email" type="email" placeholder="email@empresa.com"></div>
+    <div class="form-group"><label>Teléfono</label><input id="a-phone" type="tel" placeholder="+51 999 000 000"></div>
+    <div class="form-group"><label>Etapa</label>
+      <select id="a-stage">
+        <option value="nuevo">Nuevo</option>
+        <option value="contactado">Contactado</option>
+        <option value="calificado">Calificado</option>
+        <option value="propuesta">Propuesta</option>
+        <option value="negociacion">Negociación</option>
+        <option value="cerrado_ganado">Cerrado Ganado</option>
+        <option value="cerrado_perdido">Cerrado Perdido</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Valor estimado ($)</label><input id="a-value" type="number" placeholder="0"></div>
+    <div class="form-group"><label>Fuente</label>
+      <select id="a-source">
+        <option value="manual">Manual</option>
+        <option value="landing">Landing Page</option>
+        <option value="referido">Referido</option>
+        <option value="redes">Redes Sociales</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveLead()">Guardar Lead</button>
+      <button class="btn-ghost" onclick="closeAddModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = window.API_URL || 'http://localhost:3001';
+let allLeads = [];
+let currentTab = 'kanban';
+
+const STAGE_LABELS = {
+  nuevo: 'Nuevo', contactado: 'Contactado', calificado: 'Calificado',
+  propuesta: 'Propuesta', negociacion: 'Negociación',
+  cerrado_ganado: '✅ Ganado', cerrado_perdido: '❌ Perdido'
+};
+
+// ─── UTILS ────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: '2-digit' });
+}
+function fmtCurrency(v) {
+  return v ? '$' + Number(v).toLocaleString() : '$0';
+}
+
+// ─── API CALLS ────────────────────────────────────────────────────
+async function fetchLeads(search = '', stage = '') {
+  try {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (stage) params.set('stage', stage);
+    const r = await fetch(`${API}/api/leads?${params}`);
+    const d = await r.json();
+    allLeads = d.leads || [];
+    return allLeads;
+  } catch { return useSampleData(); }
+}
+
+async function fetchAnalytics() {
+  try {
+    const r = await fetch(`${API}/api/analytics`);
+    return await r.json();
+  } catch { return computeLocalAnalytics(); }
+}
+
+function useSampleData() {
+  if (!allLeads.length) {
+    allLeads = [
+      { id:'1', name:'Ana García', email:'ana@empresa.com', company:'TechCo', stage:'nuevo', value:5000, source:'landing', createdAt: new Date().toISOString() },
+      { id:'2', name:'Carlos Ruiz', email:'carlos@startup.io', company:'StartupIO', stage:'contactado', value:12000, source:'referido', createdAt: new Date().toISOString() },
+      { id:'3', name:'María López', email:'maria@shop.pe', company:'ShopPE', stage:'calificado', value:8500, source:'redes', createdAt: new Date().toISOString() },
+      { id:'4', name:'Pedro Torres', email:'pedro@biz.com', company:'BizCo', stage:'propuesta', value:22000, source:'landing', createdAt: new Date().toISOString() },
+      { id:'5', name:'Lucía Mora', email:'lucia@consult.pe', company:'ConsultPE', stage:'cerrado_ganado', value:15000, source:'referido', createdAt: new Date().toISOString() },
+    ];
+  }
+  return allLeads;
+}
+
+function computeLocalAnalytics() {
+  const stages = ['nuevo','contactado','calificado','propuesta','negociacion','cerrado_ganado','cerrado_perdido'];
+  const byStage = stages.reduce((a,s) => { a[s] = allLeads.filter(l=>l.stage===s).length; return a; }, {});
+  const totalValue = allLeads.reduce((s,l) => s + (Number(l.value)||0), 0);
+  const wonValue = allLeads.filter(l=>l.stage==='cerrado_ganado').reduce((s,l) => s + (Number(l.value)||0), 0);
+  const conversionRate = allLeads.length ? ((byStage['cerrado_ganado']/allLeads.length)*100).toFixed(1) : 0;
+  const bySources = allLeads.reduce((a,l) => { a[l.source||'landing'] = (a[l.source||'landing']||0)+1; return a; }, {});
+  return { total: allLeads.length, byStage, totalValue, wonValue, conversionRate, bySources, byDay: {} };
+}
+
+// ─── LEAD FORM (landing) ──────────────────────────────────────────
+async function submitLead() {
+  const btn = document.getElementById('form-btn');
+  const msg = document.getElementById('form-msg');
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  if (!name || !email) { msg.textContent = 'Por favor completa nombre y email.'; msg.className = 'form-msg error'; return; }
+
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  msg.textContent = ''; msg.className = 'form-msg';
+
+  const payload = {
+    name, email,
+    phone: document.getElementById('f-phone').value.trim(),
+    company: document.getElementById('f-company').value.trim(),
+    message: document.getElementById('f-message').value.trim(),
+    source: 'landing'
+  };
+
+  try {
+    const r = await fetch(`${API}/api/leads`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (r.ok) {
+      msg.textContent = '🎉 ¡Registro exitoso! Nos pondremos en contacto pronto.';
+      msg.className = 'form-msg success';
+      ['f-name','f-email','f-phone','f-company','f-message'].forEach(id => document.getElementById(id).value = '');
+      btn.textContent = '✓ Registrado';
+    } else {
+      msg.textContent = d.error || 'Error al registrar. Intenta de nuevo.';
+      msg.className = 'form-msg error';
+      btn.disabled = false; btn.textContent = 'Quiero empezar ahora →';
+    }
+  } catch {
+    msg.textContent = 'Sin conexión con el servidor. Reintenta.';
+    msg.className = 'form-msg error';
+    btn.disabled = false; btn.textContent = 'Quiero empezar ahora →';
+  }
+}
+
+// ─── CRM TOGGLE ───────────────────────────────────────────────────
+function toggleCRM() {
+  const landing = document.getElementById('landing');
+  const crm = document.getElementById('crm');
+  if (crm.style.display === 'none' || !crm.style.display) {
+    landing.style.display = 'none'; crm.style.display = 'block';
+    loadCRM();
+  } else {
+    crm.style.display = 'none'; landing.style.display = 'block';
+  }
+}
+
+async function loadCRM() {
+  await fetchLeads();
+  updateKPIs();
+  renderCurrentTab();
+}
+
+async function updateKPIs() {
+  const a = await fetchAnalytics();
+  document.getElementById('k-total').textContent = a.total;
+  const pipeline = (a.byStage?.nuevo||0)+(a.byStage?.contactado||0)+(a.byStage?.calificado||0)+(a.byStage?.propuesta||0)+(a.byStage?.negociacion||0);
+  document.getElementById('k-pipeline').textContent = pipeline;
+  document.getElementById('k-conv').textContent = a.conversionRate + '%';
+  document.getElementById('k-value').textContent = fmtCurrency(a.totalValue);
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['kanban','table','analytics'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+  });
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  const search = document.getElementById('crm-search')?.value || '';
+  const stage = document.getElementById('crm-stage-filter')?.value || '';
+  let filtered = allLeads.filter(l => {
+    const s = search.toLowerCase();
+    const matchSearch = !s || l.name.toLowerCase().includes(s) || l.email.toLowerCase().includes(s) || (l.company||'').toLowerCase().includes(s);
+    const matchStage = !stage || l.stage === stage;
+    return matchSearch && matchStage;
+  });
+  if (currentTab === 'kanban') renderKanban(filtered);
+  else if (currentTab === 'table') renderTable(filtered);
+  else renderAnalytics();
+}
+
+// ─── KANBAN ───────────────────────────────────────────────────────
+const COL_COLORS = { nuevo:'#A78BFA', contactado:'#38BDF8', calificado:'#C8FF47', propuesta:'#F59E0B', negociacion:'#10B981', cerrado_ganado:'#10B981', cerrado_perdido:'#F43F5E' };
+
+function renderKanban(leads) {
+  const stages = ['nuevo','contactado','calificado','propuesta','negociacion','cerrado_ganado','cerrado_perdido'];
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = '';
+  stages.forEach(stage => {
+    const stagLeads = leads.filter(l => l.stage === stage);
+    const col = document.createElement('div');
+    col.className = 'kanban-col';
+    col.innerHTML = `
+      <div class="kanban-col-header">
+        <span class="col-title" style="color:${COL_COLORS[stage]}">${STAGE_LABELS[stage]}</span>
+        <span class="col-count">${stagLeads.length}</span>
+      </div>
+      ${stagLeads.map(l => `
+        <div class="lead-card" onclick="openLeadModal('${l.id}')">
+          <div class="lead-card-name">${l.name}</div>
+          <div class="lead-card-email">${l.email}</div>
+          <div class="lead-card-footer">
+            <span class="lead-tag ${l.stage}">${STAGE_LABELS[l.stage]}</span>
+            <span class="lead-date">${fmtDate(l.createdAt)}</span>
+          </div>
+          ${l.value ? `<div style="font-size:.75rem;color:var(--emerald);margin-top:.4rem">${fmtCurrency(l.value)}</div>` : ''}
+        </div>
+      `).join('')}
+    `;
+    board.appendChild(col);
+  });
+}
+
+// ─── TABLE ────────────────────────────────────────────────────────
+function renderTable(leads) {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = leads.map(l => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td style="color:var(--text-dim)">${l.email}</td>
+      <td>${l.company || '—'}</td>
+      <td><span class="lead-tag ${l.stage}">${STAGE_LABELS[l.stage]}</span></td>
+      <td style="color:var(--emerald)">${fmtCurrency(l.value)}</td>
+      <td style="color:var(--text-dim)">${fmtDate(l.createdAt)}</td>
+      <td style="display:flex;gap:.4rem">
+        <button class="action-btn" onclick="openLeadModal('${l.id}')">Ver</button>
+        <button class="action-btn danger" onclick="deleteLead('${l.id}')">Eliminar</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Sin leads que mostrar</td></tr>';
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────
+async function renderAnalytics() {
+  const a = await fetchAnalytics();
+  const stages = ['nuevo','contactado','calificado','propuesta','negociacion','cerrado_ganado','cerrado_perdido'];
+  const max = Math.max(...stages.map(s => a.byStage?.[s] || 0), 1);
+
+  document.getElementById('stage-bars').innerHTML = stages.map(s => {
+    const v = a.byStage?.[s] || 0;
+    const pct = ((v / max) * 100).toFixed(0);
+    return `<div style="margin-bottom:.6rem">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.2rem">
+        <span style="color:${COL_COLORS[s]}">${STAGE_LABELS[s]}</span>
+        <span style="color:var(--text-dim)">${v}</span>
+      </div>
+      <div style="background:var(--ink-3);border-radius:4px;height:6px">
+        <div style="background:${COL_COLORS[s]};width:${pct}%;height:100%;border-radius:4px;transition:width .5s"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const days = Object.entries(a.byDay || {}).slice(-14);
+  const maxD = Math.max(...days.map(([,v])=>v), 1);
+  document.getElementById('day-bars').innerHTML = days.length
+    ? days.map(([d,v]) => `<div class="bar" style="height:${((v/maxD)*100)}%;background:var(--violet)" title="${d}: ${v} leads"></div>`).join('')
+    : '<p style="color:var(--muted);font-size:.82rem;margin:auto">Sin datos recientes</p>';
+
+  const srcMax = Math.max(...Object.values(a.bySources||{}), 1);
+  document.getElementById('source-bars').innerHTML = Object.entries(a.bySources||{}).map(([src,v]) => `
+    <div style="margin-bottom:.6rem">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.2rem">
+        <span style="color:var(--text-dim);text-transform:capitalize">${src}</span>
+        <span>${v}</span>
+      </div>
+      <div style="background:var(--ink-3);border-radius:4px;height:6px">
+        <div style="background:var(--cyan);width:${((v/srcMax)*100)}%;height:100%;border-radius:4px"></div>
+      </div>
+    </div>
+  `).join('') || '<p style="color:var(--muted);font-size:.82rem">Sin datos</p>';
+
+  const total = a.total || 1;
+  document.getElementById('funnel-bars').innerHTML = stages.slice(0,5).map(s => {
+    const v = a.byStage?.[s] || 0;
+    const pct = ((v/total)*100).toFixed(1);
+    return `<div style="margin-bottom:.7rem">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.2rem">
+        <span>${STAGE_LABELS[s]}</span><span style="color:var(--text-dim)">${pct}% (${v})</span>
+      </div>
+      <div style="background:var(--ink-3);border-radius:4px;height:8px">
+        <div style="background:linear-gradient(90deg,var(--violet),var(--lime));width:${pct}%;height:100%;border-radius:4px"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── LEAD MODAL ───────────────────────────────────────────────────
+async function openLeadModal(id) {
+  const lead = allLeads.find(l => l.id === id);
+  if (!lead) return;
+
+  let activities = [];
+  try {
+    const r = await fetch(`${API}/api/leads/${id}`);
+    const d = await r.json();
+    activities = d.activities || [];
+  } catch {}
+
+  document.getElementById('modal-title').textContent = lead.name;
+  document.getElementById('modal-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem">
+      <div><div style="font-size:.72rem;color:var(--text-dim)">EMAIL</div><div style="font-size:.88rem">${lead.email}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text-dim)">TELÉFONO</div><div style="font-size:.88rem">${lead.phone||'—'}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text-dim)">EMPRESA</div><div style="font-size:.88rem">${lead.company||'—'}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text-dim)">FUENTE</div><div style="font-size:.88rem;text-transform:capitalize">${lead.source||'landing'}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text-dim)">VALOR</div><div style="font-size:.88rem;color:var(--emerald)">${fmtCurrency(lead.value)}</div></div>
+      <div><div style="font-size:.72rem;color:var(--text-dim)">REGISTRADO</div><div style="font-size:.88rem">${fmtDate(lead.createdAt)}</div></div>
+    </div>
+    <div class="form-group">
+      <label>Etapa</label>
+      <select class="stage-select" id="modal-stage" onchange="updateStage('${id}', this.value)">
+        ${Object.entries(STAGE_LABELS).map(([v,l]) => `<option value="${v}" ${lead.stage===v?'selected':''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Valor estimado ($)</label>
+      <input type="number" id="modal-value" value="${lead.value||0}" onchange="updateValue('${id}', this.value)" placeholder="0">
+    </div>
+    ${lead.message ? `<div class="form-group"><label>Mensaje inicial</label><div style="font-size:.85rem;color:var(--text-dim);background:var(--ink-2);padding:.7rem;border-radius:6px">${lead.message}</div></div>` : ''}
+    <div class="form-group">
+      <label>Agregar nota</label>
+      <div style="display:flex;gap:.6rem">
+        <input type="text" id="modal-note" placeholder="Escribe una nota o actividad…">
+        <button class="btn-primary" style="padding:.6rem 1rem;white-space:nowrap" onclick="addNote('${id}')">+ Nota</button>
+      </div>
+    </div>
+    <div><div style="font-size:.78rem;color:var(--text-dim);margin-bottom:.5rem">HISTORIAL</div>
+    <div class="timeline">
+      ${activities.length ? activities.slice().reverse().map(a => `
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div><div class="tl-text">${a.description}</div><div class="tl-date">${fmtDate(a.date)}</div></div>
+        </div>
+      `).join('') : '<div style="color:var(--muted);font-size:.82rem">Sin actividades registradas</div>'}
+    </div></div>
+  `;
+  document.getElementById('lead-modal').classList.add('open');
+}
+
+async function updateStage(id, stage) {
+  try {
+    await fetch(`${API}/api/leads/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ stage }) });
+    const lead = allLeads.find(l => l.id === id);
+    if (lead) lead.stage = stage;
+    renderCurrentTab(); updateKPIs();
+    showToast('Etapa actualizada');
+  } catch { showToast('Error al actualizar', 'error'); }
+}
+
+async function updateValue(id, value) {
+  try {
+    await fetch(`${API}/api/leads/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ value: Number(value) }) });
+    const lead = allLeads.find(l => l.id === id);
+    if (lead) lead.value = Number(value);
+    updateKPIs();
+  } catch {}
+}
+
+async function addNote(id) {
+  const input = document.getElementById('modal-note');
+  const desc = input.value.trim();
+  if (!desc) return;
+  try {
+    await fetch(`${API}/api/leads/${id}/activities`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ type: 'note', description: desc }) });
+    input.value = '';
+    showToast('Nota guardada');
+    openLeadModal(id);
+  } catch { showToast('Error al guardar nota', 'error'); }
+}
+
+async function deleteLead(id) {
+  if (!confirm('¿Eliminar este lead?')) return;
+  try {
+    await fetch(`${API}/api/leads/${id}`, { method: 'DELETE' });
+    allLeads = allLeads.filter(l => l.id !== id);
+    renderCurrentTab(); updateKPIs();
+    showToast('Lead eliminado');
+  } catch { showToast('Error al eliminar', 'error'); }
+}
+
+function closeModal() { document.getElementById('lead-modal').classList.remove('open'); }
+
+// ─── ADD LEAD MODAL ───────────────────────────────────────────────
+function openAddModal() { document.getElementById('add-modal').classList.add('open'); }
+function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); }
+
+async function saveLead() {
+  const name = document.getElementById('a-name').value.trim();
+  const email = document.getElementById('a-email').value.trim();
+  if (!name || !email) { showToast('Nombre y email son requeridos', 'error'); return; }
+  const payload = {
+    name, email,
+    company: document.getElementById('a-company').value.trim(),
+    phone: document.getElementById('a-phone').value.trim(),
+    stage: document.getElementById('a-stage').value,
+    value: Number(document.getElementById('a-value').value) || 0,
+    source: document.getElementById('a-source').value,
+  };
+  try {
+    const r = await fetch(`${API}/api/leads`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (r.ok) {
+      allLeads.push(d.lead);
+      closeAddModal(); renderCurrentTab(); updateKPIs();
+      showToast('Lead creado exitosamente');
+      ['a-name','a-email','a-company','a-phone','a-value'].forEach(id => document.getElementById(id).value = '');
+    } else { showToast(d.error || 'Error al crear lead', 'error'); }
+  } catch {
+    // Offline mode: add locally
+    const lead = { ...payload, id: Date.now().toString(), createdAt: new Date().toISOString() };
+    allLeads.push(lead);
+    closeAddModal(); renderCurrentTab(); updateKPIs();
+    showToast('Lead guardado localmente');
+  }
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────
+function scrollTo(id) {
+  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── SCROLL ANIMATIONS ───────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Close modal on overlay click
+document.getElementById('lead-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('add-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAddModal(); });
+</script>
+</body>
+</html>
